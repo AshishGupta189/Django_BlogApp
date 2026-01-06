@@ -95,10 +95,3 @@ class ProfileView(APIView):
             "pic": pic_url,
         })
 
-class HomeView(APIView):
-    permission_classes = [IsAuthenticated]
-
-    def get(self, request):
-        posts = Post.objects.all().order_by('-created_at')
-        serializer = PostSerializer(posts, many=True)
-        return Response(serializer.data)

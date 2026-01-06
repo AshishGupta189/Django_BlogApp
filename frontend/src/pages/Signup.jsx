@@ -1,10 +1,9 @@
-import React, { useRef, useState } from "react";
+import { useRef, useState } from "react";
 import { useForm } from "react-hook-form";
 import { toast } from "react-toastify";
 import api from "../config/axios.config"; 
 import defaultProfile from "../static/avatar-placeholder.svg";
-import { Link } from "react-router-dom";
-
+import { Link,useNavigate } from "react-router-dom";
 
 const Signup = () => {
   const {
@@ -13,7 +12,7 @@ const Signup = () => {
     formState: { errors },
     watch,
   } = useForm();
-
+  const navigate = useNavigate(); 
   const fileInputRef = useRef();
   const [preview, setPreview] = useState(defaultProfile);
 
@@ -42,16 +41,17 @@ const Signup = () => {
       });
 
       toast.success("Signup successful!");
-      
+      navigate("/login");
     } catch (err) {
         const errors = err.response?.data;
+        console.log(errors);
+        
         if (errors) {
-        Object.entries(errors).forEach(([field, msgs]) => {
-            // msgs is usually an array
-            msgs.forEach((msg) => toast.error(`${msg}`));
-        });
+          for (const key in errors) {
+              errors[key].forEach((message) => toast.error(message));
+        }
         } else {
-        toast.error("Signup failed!");
+          toast.error("Signup failed!");
         }
         }
   };

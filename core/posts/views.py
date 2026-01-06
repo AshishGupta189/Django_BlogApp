@@ -2,14 +2,13 @@ from rest_framework.viewsets import ModelViewSet
 from rest_framework.permissions import IsAuthenticated
 from .models import Post
 from rest_framework.decorators import action
-from .serializers import PostSerializer
+from .serializers import PostOwnerSerializer, PostSerializer
 from rest_framework.response import Response
 from rest_framework import status
 from rest_framework.views import APIView
 from rest_framework.permissions import AllowAny
 from django.shortcuts import get_object_or_404
 from django.contrib.auth import get_user_model
-from .serializers import PublicUserSerializer, PublicPostSerializer
 
 class PostViewSet(ModelViewSet):
     serializer_class = PostSerializer
@@ -78,6 +77,6 @@ class PublicProfileView(APIView):
         )
 
         return Response({
-            "user": PublicUserSerializer(user,context={"request": request}).data,
-            "posts": PublicPostSerializer(posts, many=True,context={"request": request}).data
+            "user": PostOwnerSerializer(user).data,
+            "posts": PostSerializer(posts, many=True).data
         })

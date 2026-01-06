@@ -19,7 +19,7 @@ const Profile = () => {
   const showError = (err) => {
     const msg =
       err?.response?.data?.message ||
-      err?.response?.data?.detail ||
+      err?.response?.data?.error ||
       "Something went wrong";
     toast.error(msg);
   };
@@ -44,6 +44,10 @@ const Profile = () => {
   /* ================= SAVE DOB ================= */
   const saveDob = async () => {
     try {
+      if (!dobValue || dobValue > new Date().toISOString().split("T")[0]) {
+        toast.error("Invalid DOB");
+        return;
+      }
       await api.patch("/profile/", { dob: dobValue });
       setUser({ ...user, dob: dobValue });
       setEditDob(false);
@@ -52,7 +56,6 @@ const Profile = () => {
       showError(err);
     }
   };
-
   /* ================= CHANGE PROFILE PIC ================= */
   const changePic = async (e) => {
     const file = e.target.files[0];
@@ -183,7 +186,14 @@ const Profile = () => {
             </>
           ) : (
             <>
-              <h2 className="text-sm">DOB: {user.dob}</h2>
+              <h2 className="text-sm">
+                DOB:{" "}
+                {new Date(user.dob).toLocaleDateString("en-IN", {
+                  day: "2-digit",
+                  month: "short",
+                  year: "numeric",
+                })}
+              </h2>
               <FaPencilAlt
                 onClick={() => setEditDob(true)}
                 className="cursor-pointer text-xs"
@@ -193,11 +203,11 @@ const Profile = () => {
         </div>
 
         <p
-  onClick={shareProfile}
-  className="text-blue-600 cursor-pointer text-sm"
->
-  Share Profile
-</p>
+          onClick={shareProfile}
+          className="text-blue-600 cursor-pointer text-sm"
+        >
+          Share Profile
+        </p>
       </div>
 
       {/* RIGHT */}
@@ -206,7 +216,7 @@ const Profile = () => {
           onClick={() => setShowPostBox(!showPostBox)}
           className="bg-blue-600 text-white px-6 py-2 rounded-md mb-4"
         >
-          Add Post
+          {showPostBox ? "Cancel" : "Add Post"}
         </button>
 
         {showPostBox && (
@@ -254,7 +264,7 @@ const Profile = () => {
                 className="w-[45px] h-[45px] rounded-full"
               />
               <strong className="text-sm">{post.owner?.full_name}</strong>
-              
+
               <span
                 onClick={() => deletePost(post.id)}
                 className="absolute right-2 cursor-pointer"
@@ -263,8 +273,14 @@ const Profile = () => {
               </span>
             </div>
             <p className="text-xs text-gray-500">
-                  {new Date(post.created_at).toLocaleString()}
-                </p>
+              {new Date(post.created_at).toLocaleString("en-IN", {
+                day: "2-digit",
+                month: "short",
+                year: "numeric",
+                hour: "2-digit",
+                minute: "2-digit",
+              })}
+            </p>
             <p className="text-sm mt-2">{post.description}</p>
 
             {post.image && (
