@@ -3,6 +3,7 @@ import { FaPencilAlt } from "react-icons/fa";
 import api from "../config/axios.config";
 import defaultProfile from "../static/avatar-placeholder.svg";
 import { toast } from "react-toastify";
+import { useNavigate } from "react-router-dom";
 
 const Profile = () => {
   const [user, setUser] = useState(null);
@@ -12,19 +13,19 @@ const Profile = () => {
   const [showPostBox, setShowPostBox] = useState(false);
   const [editDob, setEditDob] = useState(false);
   const [dobValue, setDobValue] = useState("");
-
+  const isLoggingOut = useRef(false);
   const fileRef = useRef();
   const postImgRef = useRef();
-
+  const navigate = useNavigate();
   const showError = (err) => {
     const msg =
       err?.response?.data?.message ||
       err?.response?.data?.error ||
       "Something went wrong";
+      
     toast.error(msg);
   };
 
-  /* ================= FETCH PROFILE + POSTS ================= */
   useEffect(() => {
     const fetchData = async () => {
       try {
@@ -35,13 +36,16 @@ const Profile = () => {
         setDobValue(profileRes.data.dob);
         setPosts(postRes.data);
       } catch (err) {
+        if (isLoggingOut.current) return;
         showError(err);
+        navigate("/login");
       }
+
+      return () => {}; 
     };
     fetchData();
   }, []);
 
-  /* ================= SAVE DOB ================= */
   const saveDob = async () => {
     try {
       if (!dobValue || dobValue > new Date().toISOString().split("T")[0]) {
@@ -56,7 +60,6 @@ const Profile = () => {
       showError(err);
     }
   };
-  /* ================= CHANGE PROFILE PIC ================= */
   const changePic = async (e) => {
     const file = e.target.files[0];
     if (!file) return;
@@ -81,7 +84,6 @@ const Profile = () => {
     navigator.clipboard.writeText(url);
     toast.success("Profile link copied!");
   };
-  /* ================= CREATE POST ================= */
   const createPost = async () => {
     try {
       const formData = new FormData();
@@ -133,7 +135,6 @@ const Profile = () => {
     }
   };
 
-  /* ================= REFRESH POSTS ================= */
   const refreshPosts = async () => {
     try {
       const res = await api.get("/posts/");
@@ -143,6 +144,16 @@ const Profile = () => {
     }
   };
 
+  const handleLogout = async () => {
+    try {
+      isLoggingOut.current = true;
+      await api.post("/logout/");
+      toast.success("Logged out successfully");
+      navigate("/login");
+    } catch (err) {
+      toast.error("Logout failed");
+    }
+  };
   if (!user) return null;
 
   return (
@@ -212,12 +223,17 @@ const Profile = () => {
 
       {/* RIGHT */}
       <div className="w-[70%] h-full  rounded-xl p-4 overflow-y-auto">
-        <button
-          onClick={() => setShowPostBox(!showPostBox)}
-          className="bg-blue-600 text-white px-6 py-2 rounded-md mb-4"
-        >
-          {showPostBox ? "Cancel" : "Add Post"}
-        </button>
+        <div className="flex justify-between">
+          <button
+            onClick={() => setShowPostBox(!showPostBox)}
+            className="bg-blue-600 text-white px-6 py-2 rounded-md mb-4"
+          >
+            {showPostBox ? "Cancel" : "Add Post"}
+          </button>
+          <button className="bg-red-600 text-white px-6 py-2 rounded-md mb-4 cursor-pointer" onClick={handleLogout}>
+            Logout
+          </button>
+        </div>
 
         {showPostBox && (
           <div className="bg-white rounded-xl p-4 mb-6 shadow">
@@ -292,10 +308,14 @@ const Profile = () => {
 
             <div className="flex gap-6 mt-3">
               <button onClick={() => likePost(post.id)}>
-                👍 {post.likes_count}
+                <span className="p-2 px-7 bg-blue-200 rounded cursor-pointer">
+                  👍 {post.likes_count}
+                </span>
               </button>
               <button onClick={() => dislikePost(post.id)}>
-                👎 {post.dislikes_count}
+                <span className="p-2 px-7 bg-red-200 rounded cursor-pointer">
+                  👎 {post.dislikes_count}
+                </span>
               </button>
             </div>
           </div>

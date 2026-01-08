@@ -6,6 +6,7 @@ import PublicProfile from '../pages/PublicProfile'
 const Mainroutes = () => {
   return (
     <Routes>
+        <Route path='/' element={<Login/>}/>
         <Route path='/signup' element={<Signup/>}/>
         <Route path='/login' element={<Login/>}></Route>
         <Route path='/profile' element={<Profile/>}/>

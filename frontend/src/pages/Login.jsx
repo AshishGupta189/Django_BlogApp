@@ -1,6 +1,6 @@
-import React, { useState } from "react";
+import  { useState } from "react";
 import { useForm } from "react-hook-form";
-import { toast, ToastContainer } from "react-toastify";
+import { toast } from "react-toastify";
 import { Link, useNavigate } from "react-router-dom";
 import api from "../config/axios.config"; 
 
@@ -21,7 +21,6 @@ const Login = () => {
         email: data.email,
         password: data.password,
       });
-      console.log(res);
       
       toast.success("Login successful!");
       setLoading(false);
@@ -41,7 +40,7 @@ const Login = () => {
 
   return (
     <div className="w-screen h-screen bg-[#dce1e6] flex items-center justify-center p-4">
-      <ToastContainer position="top-center" />
+      
 
       <div className="w-full max-w-md bg-white rounded-lg shadow p-6 flex flex-col gap-6">
         <h2 className="text-2xl text-center font-bold">Login to Social Network</h2>

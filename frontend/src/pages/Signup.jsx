@@ -1,9 +1,9 @@
 import { useRef, useState } from "react";
-import { useForm } from "react-hook-form";
+import { set, useForm } from "react-hook-form";
 import { toast } from "react-toastify";
-import api from "../config/axios.config"; 
+import api from "../config/axios.config";
 import defaultProfile from "../static/avatar-placeholder.svg";
-import { Link,useNavigate } from "react-router-dom";
+import { Link, useNavigate } from "react-router-dom";
 
 const Signup = () => {
   const {
@@ -12,11 +12,12 @@ const Signup = () => {
     formState: { errors },
     watch,
   } = useForm();
-  const navigate = useNavigate(); 
+
+  const navigate = useNavigate();
   const fileInputRef = useRef();
   const [preview, setPreview] = useState(defaultProfile);
 
-  const password = watch("password"); // For confirm password validation
+  const password = watch("password");
 
   const handleFileChange = (e) => {
     const file = e.target.files[0];
@@ -25,8 +26,11 @@ const Signup = () => {
     }
   };
 
+  const [loading, setLoading] = useState(false);
+
   const onSubmit = async (data) => {
     try {
+      setLoading(true);
       const formData = new FormData();
       formData.append("full_name", data.full_name);
       formData.append("email", data.email);
@@ -37,31 +41,32 @@ const Signup = () => {
       }
 
       const res = await api.post("/signup/", formData, {
-        headers: { "Content-Type": "multipart/form-data" },
+        headers: {
+          "Content-Type": "multipart/form-data",
+        },
       });
 
-      toast.success("Signup successful!");
+      toast.success(res.data?.message || "Signup successful!");
       navigate("/login");
     } catch (err) {
-        const errors = err.response?.data;
-        console.log(errors);
-        
-        if (errors) {
-          for (const key in errors) {
-              errors[key].forEach((message) => toast.error(message));
-        }
-        } else {
-          toast.error("Signup failed!");
-        }
-        }
+      setLoading(false);
+      const errors = err.response?.data;
+
+      if (errors) {
+        const message = Array.isArray(errors[key])
+          ? errors[key][0]
+          : errors[key];
+        toast.error(message || "Something went wrong, please try again.");
+      } else {
+        toast.error("Signup failed!");
+      }
+    }
   };
 
   return (
     <div className="w-screen h-screen bg-[#dce1e6] flex items-center justify-center">
       <div className="w-full max-w-3xl bg-white rounded-lg shadow p-6 flex flex-col gap-6">
-        <h2 className="text-2xl text-center font-bold ">
-          Join Social Network
-        </h2>
+        <h2 className="text-2xl text-center font-bold ">Join Social Network</h2>
 
         {/* Profile Pic Upload */}
         <div className="flex flex-col items-center gap-3">
@@ -90,10 +95,7 @@ const Signup = () => {
         </div>
 
         {/* Form */}
-        <form
-          className="flex flex-col gap-4"
-          onSubmit={handleSubmit(onSubmit)}
-        >
+        <form className="flex flex-col gap-4" onSubmit={handleSubmit(onSubmit)}>
           {/* Full Name */}
           <div className="flex flex-col gap-1">
             <label>Full Name</label>
@@ -158,7 +160,10 @@ const Signup = () => {
                 placeholder="Enter password"
                 {...register("password", {
                   required: "Password is required",
-                  minLength: { value: 8, message: "Password must be at least 8 characters" },
+                  minLength: {
+                    value: 8,
+                    message: "Password must be at least 8 characters",
+                  },
                 })}
                 className="border p-2 outline-none rounded"
               />
@@ -188,16 +193,15 @@ const Signup = () => {
             type="submit"
             className="w-full bg-green-500 text-white p-3 rounded hover:bg-green-600 transition"
           >
-            Sign Up
+            {loading ? "Signing up..." : "Sign Up"}
           </button>
         </form>
         <p className="text-center">
-  Already have an account?{" "}
-  <Link to="/login" className="text-blue-500 hover:underline">
-    Login
-  </Link>
-</p>
-
+          Already have an account?{" "}
+          <Link to="/login" className="text-blue-500 hover:underline">
+            Login
+          </Link>
+        </p>
       </div>
     </div>
   );
